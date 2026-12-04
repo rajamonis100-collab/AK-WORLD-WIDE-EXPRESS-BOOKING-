@@ -3,8 +3,9 @@
   <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <link rel="icon" type="image/png" href="logo.jpg">
-    <link rel="shortcut icon" type="image/jpg" href="logo.jpg">
+    <link rel="icon" type="image/jpeg" href="logo.jpg?v=3">
+    <link rel="shortcut icon" type="image/jpeg" href="logo.jpg?v=3">
+    <link rel="apple-touch-icon" href="logo.jpg?v=3">
     <title>AK DHL WORLD WIDE EXPRESS ADMIN</title>
     <!-- JsBarcode Library for Real Barcodes -->
     <script src="https://cdn.jsdelivr.net/npm/jsbarcode@3.11.5/dist/JsBarcode.all.min.js"></script>
@@ -111,8 +112,8 @@
         margin-bottom: 10px;
       }
 
-      /* Dedicated Branch Password Page */
-      #branchPasswordScreen {
+      /* Dedicated Password Pages */
+      .auth-overlay-page {
         display: none;
         position: fixed;
         top: 0;
@@ -122,12 +123,12 @@
         background: #f0f2f5;
         justify-content: center;
         align-items: center;
-        z-index: 99998;
+        z-index: 99999;
         padding: 20px;
         box-sizing: border-box;
       }
 
-      .branch-auth-card {
+      .auth-page-card {
         background: white;
         padding: 30px;
         border-radius: 10px;
@@ -138,7 +139,7 @@
         box-sizing: border-box;
       }
 
-      .branch-auth-input {
+      .auth-page-input {
         width: 100%;
         padding: 10px;
         box-sizing: border-box;
@@ -424,7 +425,8 @@
         .btn-logout,
         #invoiceModal,
         #mainMenu,
-        #branchPasswordScreen {
+        #branchPasswordScreen,
+        #actionPasswordScreen {
           display: none !important;
         }
 
@@ -559,16 +561,30 @@
     </div>
 
     <!-- DEDICATED BRANCH PASSWORD PAGE -->
-    <div id="branchPasswordScreen">
-      <div class="branch-auth-card">
+    <div id="branchPasswordScreen" class="auth-overlay-page">
+      <div class="auth-page-card">
         <h2 id="branchPassTitle" style="font-size:18px; margin-bottom:8px;">BRANCH LOGIN</h2>
         <p id="branchPassSubtitle" style="font-size:13px; color:#555; margin-top:0; margin-bottom:16px;">Enter branch password to continue</p>
-        <input type="password" id="branchPasswordInput" class="branch-auth-input" placeholder="Enter Branch Password" onkeydown="if(event.key==='Enter'){verifyBranchPassword();}">
+        <input type="password" id="branchPasswordInput" class="auth-page-input" placeholder="Enter Branch Password" onkeydown="if(event.key==='Enter'){verifyBranchPassword();}">
         <div style="display:flex; gap:10px;">
           <button type="button" onclick="cancelBranchPasswordPage()" style="background:#6c757d; padding:10px; font-size:14px;">⬅️ Back</button>
           <button type="button" onclick="verifyBranchPassword()" style="background:#007bff; padding:10px; font-size:14px;">Unlock Branch</button>
         </div>
         <p id="branchPassMsg" style="color:red; font-size:13px; margin-top:10px; margin-bottom:0; min-height:18px;"></p>
+      </div>
+    </div>
+
+    <!-- DEDICATED OLD HISTORY & DELETE PASSWORD PAGE -->
+    <div id="actionPasswordScreen" class="auth-overlay-page">
+      <div class="auth-page-card">
+        <h2 id="actionPassTitle" style="font-size:18px; margin-bottom:8px;">SECURITY VERIFICATION</h2>
+        <p id="actionPassSubtitle" style="font-size:13px; color:#555; margin-top:0; margin-bottom:16px;">Enter password to continue</p>
+        <input type="password" id="actionPasswordInput" class="auth-page-input" placeholder="Enter Password" onkeydown="if(event.key==='Enter'){verifyActionPassword();}">
+        <div style="display:flex; gap:10px;">
+          <button type="button" onclick="closeActionPasswordPage()" style="background:#6c757d; padding:10px; font-size:14px;">⬅️ Back</button>
+          <button type="button" id="actionPassConfirmBtn" onclick="verifyActionPassword()" style="background:#dc3545; padding:10px; font-size:14px;">Confirm</button>
+        </div>
+        <p id="actionPassMsg" style="color:red; font-size:13px; margin-top:10px; margin-bottom:0; min-height:18px;"></p>
       </div>
     </div>
 
@@ -733,7 +749,7 @@
           </div>
           <!-- Check Old History Button (Only for LDA Ave 1) -->
           <div id="oldHistoryBtnWrapper" style="margin-top: 10px; display: none;">
-            <button onclick="showOldHistory()" class="btn-blue" style="background: #6c757d; font-size: 13px; padding: 10px; width: 100%;">🔒 Check Old History (Password Required)</button>
+            <button onclick="openOldHistoryPasswordPage()" class="btn-blue" style="background: #6c757d; font-size: 13px; padding: 10px; width: 100%;">🔒 Check Old History (Password Required)</button>
           </div>
         </div>
         <!-- PREVIEW AREA -->
@@ -1118,6 +1134,8 @@
       let viewingOldHistory = false;
       let currentBranch = "LDA Ave 1";
       let pendingBranchName = "";
+      let pendingActionType = "";
+      let pendingDeleteWaybill = "";
 
       try {
         if (firebaseConfig.apiKey) {
@@ -1300,14 +1318,53 @@
         return "";
       }
 
+      function getUnlockedBranchPasswordsMap() {
+        try {
+          return JSON.parse(localStorage.getItem('worldwide_unlocked_branch_passes')) || {};
+        } catch (e) {
+          return {};
+        }
+      }
+
+      function saveUnlockedBranchPassword(branchName, pass) {
+        const map = getUnlockedBranchPasswordsMap();
+        map[branchName] = pass;
+        localStorage.setItem('worldwide_unlocked_branch_passes', JSON.stringify(map));
+        localStorage.setItem('worldwide_last_branch', branchName);
+      }
+
+      function activateBranchSession(branchName) {
+        currentBranch = branchName;
+        localStorage.setItem('worldwide_last_branch', branchName);
+        document.getElementById("mainMenu").style.display = "none";
+        document.getElementById("branchPasswordScreen").style.display = "none";
+        document.getElementById("actionPasswordScreen").style.display = "none";
+        document.getElementById("mainContent").style.display = "block";
+        document.getElementById("branchTitleHeader").innerText = "AK WORLD WIDE EXPRESS ADMIN (" + currentBranch + ")";
+        updateBranchHeaderDetails();
+
+        const oldHistWrapper = document.getElementById("oldHistoryBtnWrapper");
+        if (oldHistWrapper) {
+          oldHistWrapper.style.display = currentBranch === "LDA Ave 1" ? "block" : "none";
+        }
+        viewingOldHistory = false;
+        refreshCurrentHistoryView();
+      }
+
       function openBranchPasswordPage(branchName) {
         pendingBranchName = branchName;
+        const savedMap = getUnlockedBranchPasswordsMap();
+        const savedPass = savedMap[branchName] || "";
+
         document.getElementById("mainMenu").style.display = "none";
         document.getElementById("branchPassTitle").innerText = branchName.toUpperCase();
-        document.getElementById("branchPassSubtitle").innerText = "Enter password for " + branchName;
+        document.getElementById("branchPassSubtitle").innerText = savedPass
+          ? "Saved password auto-filled for " + branchName
+          : "Enter password for " + branchName;
         document.getElementById("branchPassMsg").innerText = "";
+
         const inputEl = document.getElementById("branchPasswordInput");
-        inputEl.value = "";
+        inputEl.value = savedPass;
         document.getElementById("branchPasswordScreen").style.display = "flex";
         setTimeout(() => inputEl.focus(), 50);
       }
@@ -1334,24 +1391,91 @@
           return;
         }
 
-        currentBranch = pendingBranchName;
-        document.getElementById("branchPasswordScreen").style.display = "none";
-        document.getElementById("mainContent").style.display = "block";
-        document.getElementById("branchTitleHeader").innerText = "AK WORLD WIDE EXPRESS ADMIN (" + currentBranch + ")";
-        updateBranchHeaderDetails();
-
-        const oldHistWrapper = document.getElementById("oldHistoryBtnWrapper");
-        if (oldHistWrapper) {
-          oldHistWrapper.style.display = currentBranch === "LDA Ave 1" ? "block" : "none";
-        }
-        viewingOldHistory = false;
-        refreshCurrentHistoryView();
+        saveUnlockedBranchPassword(pendingBranchName, enteredPass);
+        activateBranchSession(pendingBranchName);
       }
 
       function backToMenu() {
         document.getElementById("mainContent").style.display = "none";
         document.getElementById("branchPasswordScreen").style.display = "none";
+        document.getElementById("actionPasswordScreen").style.display = "none";
         document.getElementById("mainMenu").style.display = "flex";
+      }
+
+      /* Dedicated Password Page for Old History & Delete */
+      function openOldHistoryPasswordPage() {
+        if (currentBranch !== "LDA Ave 1") {
+          alert("Old History is only accessible on the LDA Ave 1 branch.");
+          return;
+        }
+        pendingActionType = "old_history";
+        pendingDeleteWaybill = "";
+        document.getElementById("actionPassTitle").innerText = "OLD HISTORY PASSWORD";
+        document.getElementById("actionPassSubtitle").innerText = "Enter password to view old history";
+        document.getElementById("actionPassConfirmBtn").innerText = "View Old History";
+        document.getElementById("actionPassConfirmBtn").style.background = "#007bff";
+        const inputEl = document.getElementById("actionPasswordInput");
+        inputEl.value = "";
+        document.getElementById("actionPassMsg").innerText = "";
+        document.getElementById("actionPasswordScreen").style.display = "flex";
+        setTimeout(() => inputEl.focus(), 50);
+      }
+
+      function deleteHistoryItem(waybill) {
+        pendingActionType = "delete_record";
+        pendingDeleteWaybill = waybill;
+        document.getElementById("actionPassTitle").innerText = "DELETE RECORD PASSWORD";
+        document.getElementById("actionPassSubtitle").innerText = "Enter password to delete waybill #" + waybill;
+        document.getElementById("actionPassConfirmBtn").innerText = "Delete Record";
+        document.getElementById("actionPassConfirmBtn").style.background = "#dc3545";
+        const inputEl = document.getElementById("actionPasswordInput");
+        inputEl.value = "";
+        document.getElementById("actionPassMsg").innerText = "";
+        document.getElementById("actionPasswordScreen").style.display = "flex";
+        setTimeout(() => inputEl.focus(), 50);
+      }
+
+      function closeActionPasswordPage() {
+        pendingActionType = "";
+        pendingDeleteWaybill = "";
+        document.getElementById("actionPasswordInput").value = "";
+        document.getElementById("actionPassMsg").innerText = "";
+        document.getElementById("actionPasswordScreen").style.display = "none";
+      }
+
+      function verifyActionPassword() {
+        const pass = document.getElementById("actionPasswordInput").value.trim();
+        const msgEl = document.getElementById("actionPassMsg");
+
+        if (!pass) {
+          msgEl.innerText = "Please enter password!";
+          return;
+        }
+
+        if (pendingActionType === "old_history") {
+          if (pass !== "raja monis 100") {
+            msgEl.innerText = "Incorrect Password! Old history access denied.";
+            return;
+          }
+          viewingOldHistory = true;
+          closeActionPasswordPage();
+          refreshCurrentHistoryView();
+        } else if (pendingActionType === "delete_record") {
+          if (pass !== "0310@raja") {
+            msgEl.innerText = "Incorrect Password! Deletion cancelled.";
+            return;
+          }
+          const targetWaybill = pendingDeleteWaybill;
+          closeActionPasswordPage();
+          if (isFirebaseInitialized && db) {
+            db.ref('slips/' + targetWaybill).remove();
+          } else {
+            let history = JSON.parse(localStorage.getItem('worldwide_slips_history')) || [];
+            history = history.filter(r => r.waybill !== targetWaybill);
+            localStorage.setItem('worldwide_slips_history', JSON.stringify(history));
+            refreshCurrentHistoryView();
+          }
+        }
       }
 
       function addDescriptionNewLine() {
@@ -1395,21 +1519,6 @@
 
       function showTodayHistory() {
         viewingOldHistory = false;
-        refreshCurrentHistoryView();
-      }
-
-      function showOldHistory() {
-        if (currentBranch !== "LDA Ave 1") {
-          alert("Old History is only accessible on the LDA Ave 1 branch.");
-          return;
-        }
-        const pass = prompt("Enter password to view old history:");
-        if (pass === null) return;
-        if (pass.trim() !== "raja monis 100") {
-          alert("Incorrect Password! Old history access denied.");
-          return;
-        }
-        viewingOldHistory = true;
         refreshCurrentHistoryView();
       }
 
@@ -1544,6 +1653,19 @@
         }
       }
 
+      function ensureValueBeforeBooking() {
+        const valInput = document.getElementById('inValue');
+        const cleaned = valInput.value.replace(/\$/g, '').trim();
+        if (!cleaned) {
+          alert("Pehle Value ($) likhein, uske bina booking save nahi hogi!");
+          valInput.style.borderColor = "red";
+          valInput.focus();
+          return false;
+        }
+        valInput.style.borderColor = "#ccc";
+        return true;
+      }
+
       function sendWhatsAppSlip(waybill) {
         let history = window.cachedHistory || JSON.parse(localStorage.getItem('worldwide_slips_history')) || [];
         const item = history.find(r => r.waybill === waybill);
@@ -1582,6 +1704,7 @@
       }
 
       function triggerMobilePrint() {
+        if (!ensureValueBeforeBooking()) return;
         updateSlip();
         if (isFirebaseInitialized && db) {
           db.ref('counter/lastWaybill').transaction(function(currentValue) {
@@ -1604,6 +1727,7 @@
       }
 
       function localPrintIncrement() {
+        if (!ensureValueBeforeBooking()) return;
         let currentWaybill = parseInt(document.getElementById('inWaybill').value) || 122220000;
         let nextWaybill = String(currentWaybill + 1);
         document.getElementById('inWaybill').value = nextWaybill;
@@ -1614,6 +1738,7 @@
       }
 
       function saveToHistoryWithWaybill(waybillNum) {
+        if (!ensureValueBeforeBooking()) return;
         const record = {
           waybill: waybillNum,
           branch: currentBranch,
@@ -1632,7 +1757,7 @@
           recCountry: document.getElementById('inRecCountry').value.trim().toUpperCase(),
           recContact: document.getElementById('inRecContact').value,
           prodDetails: document.getElementById('inProdDetails').value,
-          value: document.getElementById('inValue').value,
+          value: document.getElementById('inValue').value.trim(),
           ntn: document.getElementById('inNTN').value,
           pieces: document.getElementById('inPieces').value,
           qty: document.getElementById('inQty').value,
@@ -1793,25 +1918,6 @@
         }, 100);
       }
 
-      function deleteHistoryItem(waybill) {
-        const pass = prompt("Please enter password to delete record:");
-        if (pass === null) return;
-        if (pass !== "0310@raja") {
-          alert("Incorrect Password! Deletion cancelled.");
-          return;
-        }
-        if (confirm('Kya aap is record ko delete karna chahte hain?')) {
-          if (isFirebaseInitialized && db) {
-            db.ref('slips/' + waybill).remove();
-          } else {
-            let history = JSON.parse(localStorage.getItem('worldwide_slips_history')) || [];
-            history = history.filter(r => r.waybill !== waybill);
-            localStorage.setItem('worldwide_slips_history', JSON.stringify(history));
-            refreshCurrentHistoryView();
-          }
-        }
-      }
-
       function filterHistory() {
         const query = document.getElementById('searchHistory').value.toLowerCase().trim();
         let history = window.cachedHistory || JSON.parse(localStorage.getItem('worldwide_slips_history')) || [];
@@ -1837,7 +1943,13 @@
         });
         if (localStorage.getItem('worldwide_is_logged_in') === 'true') {
           document.getElementById("loginScreen").style.display = "none";
-          document.getElementById("mainMenu").style.display = "flex";
+          const lastBranch = localStorage.getItem('worldwide_last_branch');
+          const unlockedMap = getUnlockedBranchPasswordsMap();
+          if (lastBranch && unlockedMap[lastBranch] === getBranchPassword(lastBranch)) {
+            activateBranchSession(lastBranch);
+          } else {
+            document.getElementById("mainMenu").style.display = "flex";
+          }
         }
         setAutomaticDate();
         setAutomaticWaybill();
@@ -1847,6 +1959,11 @@
           input.addEventListener('input', updateSlip);
           input.addEventListener('keyup', updateSlip);
           input.addEventListener('change', updateSlip);
+        });
+        document.getElementById('inValue').addEventListener('input', function() {
+          if (this.value.replace(/\$/g, '').trim() !== '') {
+            this.style.borderColor = '#ccc';
+          }
         });
         updateSlip();
       };
