@@ -1,1 +1,504 @@
+ body {
+        font-family: Arial, sans-serif;
+        margin: 10px;
+        background-color: #f0f2f5;
+        color: #333;
+        -webkit-print-color-adjust: exact;
+        print-color-adjust: exact;
+      }
 
+      .container {
+        max-width: 100%;
+        margin: 0 auto;
+        background: white;
+        padding: 15px;
+        border-radius: 8px;
+        box-shadow: 0 4px 8px rgba(0, 0, 0, 0.1);
+        box-sizing: border-box;
+      }
+
+      h2 {
+        text-align: center;
+        color: #111;
+        margin-top: 0;
+        font-size: 18px;
+      }
+
+      .no-print-section {
+        background: #f9f9f9;
+        padding: 12px;
+        border-radius: 6px;
+        margin-bottom: 15px;
+        border: 1px solid #ddd;
+      }
+
+      .form-group {
+        margin-bottom: 10px;
+      }
+
+      .form-group label {
+        display: block;
+        font-weight: bold;
+        margin-bottom: 4px;
+        font-size: 13px;
+      }
+
+      .form-group input,
+      .form-group textarea,
+      .form-group select {
+        width: 100%;
+        padding: 8px;
+        box-sizing: border-box;
+        border: 1px solid #ccc;
+        border-radius: 4px;
+        font-size: 14px;
+      }
+
+      .row {
+        display: flex;
+        gap: 8px;
+      }
+
+      .col {
+        flex: 1;
+      }
+
+      .btn-container {
+        margin-bottom: 15px;
+        display: flex;
+        gap: 10px;
+      }
+
+      button {
+        flex: 1;
+        padding: 14px;
+        color: white;
+        border: none;
+        border-radius: 6px;
+        font-size: 15px;
+        font-weight: bold;
+        cursor: pointer;
+        box-shadow: 0 4px 6px rgba(0, 0, 0, 0.15);
+      }
+
+      .btn-blue {
+        background: #007bff;
+      }
+
+      .btn-blue:hover {
+        background: #0056b3;
+      }
+
+      .btn-logout {
+        background: #dc3545;
+        padding: 6px 12px;
+        font-size: 12px;
+        float: right;
+        margin-bottom: 10px;
+      }
+
+      /* Dedicated Password Pages */
+      .auth-overlay-page {
+        display: none;
+        position: fixed;
+        top: 0;
+        left: 0;
+        width: 100%;
+        height: 100%;
+        background: #f0f2f5;
+        justify-content: center;
+        align-items: center;
+        z-index: 99999;
+        padding: 20px;
+        box-sizing: border-box;
+      }
+
+      .auth-page-card {
+        background: white;
+        padding: 30px;
+        border-radius: 10px;
+        box-shadow: 0 0 12px rgba(0, 0, 0, 0.15);
+        text-align: center;
+        width: 340px;
+        max-width: 100%;
+        box-sizing: border-box;
+      }
+
+      .auth-page-input {
+        width: 100%;
+        padding: 10px;
+        box-sizing: border-box;
+        border: 1px solid #ccc;
+        border-radius: 5px;
+        font-size: 14px;
+        margin-bottom: 12px;
+      }
+
+      /* History Section Styling */
+      .history-title {
+        margin-top: 0;
+        font-size: 16px;
+        color: #333;
+        font-weight: bold;
+      }
+
+      .search-box {
+        margin-bottom: 10px;
+        padding: 8px;
+        width: 100%;
+        box-sizing: border-box;
+        border: 1px solid #ccc;
+        border-radius: 4px;
+      }
+
+      .table-wrapper {
+        overflow-x: auto;
+        max-height: 250px;
+        background: #fff;
+        border: 1px solid #ddd;
+        border-radius: 4px;
+      }
+
+      .history-table {
+        width: 100%;
+        border-collapse: collapse;
+        text-align: left;
+        font-size: 13px;
+      }
+
+      .history-table th,
+      .history-table td {
+        padding: 8px;
+        border-bottom: 1px solid #ddd;
+      }
+
+      .history-table th {
+        background-color: #f1f1f1;
+        position: sticky;
+        top: 0;
+      }
+
+      .btn-action {
+        padding: 4px 8px;
+        font-size: 11px;
+        border-radius: 3px;
+        cursor: pointer;
+        font-weight: normal;
+        box-shadow: none;
+        margin-right: 2px;
+        border: none;
+      }
+
+      .btn-invoice {
+        background: #17a2b8;
+        color: white;
+      }
+
+      .btn-print {
+        background: #007bff;
+        color: white;
+      }
+
+      .btn-whatsapp {
+        background: #25d366;
+        color: white;
+      }
+
+      .btn-delete {
+        background: #dc3545;
+        color: white;
+      }
+
+      /* Preview container on Screen */
+      .print-area {
+        background: #fff;
+        padding: 5px;
+        box-sizing: border-box;
+        border: 1px solid #ccc;
+        overflow-x: auto;
+      }
+
+      .slips-row-container {
+        display: flex;
+        flex-direction: column;
+        gap: 15px;
+        width: 100%;
+      }
+
+      .slip-preview {
+        border: 2px solid #000;
+        padding: 0;
+        background: #fff;
+        color: #000;
+        font-size: 12px;
+        width: 100%;
+        box-sizing: border-box;
+      }
+
+      .slip-row {
+        display: flex;
+        border-bottom: 1px solid #000;
+      }
+
+      .slip-row:last-child {
+        border-bottom: none;
+      }
+
+      .slip-col {
+        padding: 2px 4px;
+        border-right: 1px solid #000;
+      }
+
+      .slip-col:last-child {
+        border-right: none;
+      }
+
+      .header-box {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        padding: 6px 8px;
+        border-bottom: 2px solid #000;
+      }
+
+      .header-text h3 {
+        margin: 0;
+        font-size: 15px;
+        text-transform: uppercase;
+        font-weight: bold;
+      }
+
+      .header-text p {
+        margin: 1px 0;
+        font-size: 11px;
+      }
+
+      .header-service-badge {
+        font-size: 16px;
+        font-weight: 900;
+        border: none;
+        padding: 2px 8px;
+        text-transform: uppercase;
+        min-height: 25px;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+      }
+
+      .header-service-badge img {
+        max-height: 25px;
+        max-width: 110px;
+        display: block;
+        object-fit: contain;
+      }
+
+      .title-label {
+        font-weight: bold;
+        text-transform: uppercase;
+        font-size: 9.5px;
+        display: block;
+        margin-bottom: 0px;
+        color: #222;
+      }
+
+      .bold-text {
+        font-weight: bold;
+        font-size: 12px;
+      }
+
+      .terms-box-text {
+        font-size: 7.2px;
+        line-height: 1.1;
+        text-align: justify;
+        color: #000;
+        max-height: 52px;
+        overflow: hidden;
+      }
+
+      .watermark-section {
+        position: relative;
+        background-color: #fff !important;
+        -webkit-print-color-adjust: exact !important;
+        print-color-adjust: exact !important;
+      }
+
+      .watermark-section::before {
+        content: "";
+        position: absolute;
+        top: 0;
+        left: 40%;
+        width: 55%;
+        height: 100%;
+        background-image: url('discount.png');
+        background-repeat: no-repeat;
+        background-position: center;
+        background-size: contain;
+        opacity: 0.22;
+        pointer-events: none;
+        z-index: 1;
+        -webkit-print-color-adjust: exact !important;
+        print-color-adjust: exact !important;
+      }
+
+      .watermark-section>div {
+        position: relative;
+        z-index: 2;
+      }
+
+      .barcode-area {
+        display: flex;
+        flex-direction: column;
+        align-items: center;
+        justify-content: center;
+        padding: 4px;
+      }
+
+      .barcode-area svg {
+        max-width: 100%;
+        height: 35px;
+      }
+
+      .scissor-line-vertical {
+        display: none;
+      }
+
+      /* Invoice Modal Styling */
+      #invoiceModal {
+        display: none;
+        position: fixed;
+        top: 0;
+        left: 0;
+        width: 100%;
+        height: 100%;
+        background: rgba(0, 0, 0, 0.6);
+        z-index: 99999;
+        overflow-y: auto;
+        padding: 15px;
+        box-sizing: border-box;
+      }
+
+      .invoice-box {
+        background: #fff;
+        max-width: 650px;
+        margin: 0 auto;
+        padding: 15px;
+        border-radius: 6px;
+        box-shadow: 0 4px 10px rgba(0, 0, 0, 0.3);
+        color: #000;
+      }
+
+      /* PRINT / SAVE AS PDF */
+      @media print {
+        @page {
+          size: A4 landscape;
+          margin: 4mm;
+        }
+
+        body {
+          background: white;
+          margin: 0;
+          padding: 0;
+          -webkit-print-color-adjust: exact;
+          print-color-adjust: exact;
+        }
+
+        .no-print-section,
+        .no-print-bar,
+        .btn-container,
+        h2,
+        .history-section,
+        .btn-logout,
+        #invoiceModal,
+        #mainMenu,
+        #branchPasswordScreen,
+        #actionPasswordScreen {
+          display: none !important;
+        }
+
+        .container {
+          box-shadow: none;
+          padding: 4mm;
+          max-width: 100%;
+          width: 100%;
+          margin: 0;
+          border: 1px solid #000 !important;
+        }
+
+        #printArea {
+          display: block !important;
+          border: none !important;
+          padding: 4mm !important;
+        }
+
+        .slips-row-container {
+          display: flex !important;
+          flex-direction: row !important;
+          justify-content: space-between !important;
+          align-items: flex-start !important;
+          width: 100% !important;
+          gap: 4mm !important;
+        }
+
+        .slip-preview {
+          width: 48.5% !important;
+          box-sizing: border-box !important;
+          page-break-inside: avoid;
+          border: 2px solid #000 !important;
+        }
+
+        .scissor-line-vertical {
+          display: flex !important;
+          align-items: center;
+          justify-content: center;
+          font-size: 14px;
+          font-weight: bold;
+          width: 3%;
+        }
+
+        @page invoicePage {
+          size: A4 portrait;
+          margin: 10mm;
+        }
+
+        body.invoice-print-mode {
+          page: invoicePage;
+        }
+
+        body.invoice-print-mode #printArea,
+        body.invoice-print-mode .container {
+          display: none !important;
+        }
+
+        body.invoice-print-mode #invoiceModal {
+          display: block !important;
+          position: relative !important;
+          left: 0 !important;
+          top: 0 !important;
+          width: 100% !important;
+          height: 100% !important;
+          background: white !important;
+          padding: 0 !important;
+          margin: 0 !important;
+          z-index: 999999;
+        }
+
+        body.invoice-print-mode .invoice-box {
+          box-shadow: none !important;
+          border: 1px solid #000 !important;
+          width: 100% !important;
+          max-width: 100% !important;
+          margin: 0 auto !important;
+          padding: 12px !important;
+          box-sizing: border-box !important;
+        }
+
+        body.invoice-print-mode .no-print-invoice {
+          display: none !important;
+        }
+
+        body.invoice-print-mode .invoice-box input {
+          border: none !important;
+          background: transparent !important;
+          outline: none !important;
+        }
+      }
